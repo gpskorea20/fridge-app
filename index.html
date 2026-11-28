@@ -23,7 +23,7 @@
       --muted: #4b5563;
       --border: #d1d5db;
       --danger: #dc2626;
-      --qty-bg: #f3f4f6;
+      --note-bg: #f3f4f6;
     }
 
     * {
@@ -137,7 +137,7 @@
       gap: 8px;
     }
 
-    /* 품명과 수량을 한 줄에 3:2 비율로 배치 */
+    /* 품명과 비고를 한 줄에 3:2 비율로 배치 */
     .form-row-item {
       display: grid;
       grid-template-columns: 3fr 2fr;
@@ -297,18 +297,19 @@
       font-size: 1.22rem;
       font-weight: 800;
       letter-spacing: -0.01em;
+      white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .qty-inline {
-      background: var(--qty-bg);
+    .note-inline {
+      background: var(--note-bg);
       color: var(--text);
       font-weight: 800;
       font-size: 1rem;
       padding: 2px 9px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      white-space: nowrap;
+      white-space: pre-wrap;
       flex-shrink: 0;
     }
 
@@ -343,27 +344,42 @@
 
     .badge {
       font-weight: 800;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: 0.92rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .inline-loc-select {
+      width: auto;
+      padding: 2px 8px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      background: #fff;
+      color: var(--text);
+      border: 2px solid var(--primary);
     }
 
     .item-actions {
       display: flex;
       align-items: center;
       gap: 5px;
+      flex-wrap: wrap;
       flex-shrink: 0;
       margin-left: auto;
     }
 
-    .edit-btn, .del-btn {
+    .act-btn, .del-btn {
       border: 1px solid var(--border);
       background: #fff;
       border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.92rem;
+      padding: 4px 8px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
+      color: var(--text);
     }
 
     .del-btn {
@@ -379,11 +395,11 @@
       font-size: 1rem;
     }
 
-    /* 사진 확대 보기 모달 */
-    .photo-modal {
+    /* 모달 공통 */
+    .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.72);
       display: none;
       justify-content: center;
       align-items: center;
@@ -391,15 +407,16 @@
       z-index: 999;
     }
 
-    .photo-modal.open {
+    .modal-backdrop.open {
       display: flex;
     }
 
-    .photo-modal-box {
+    .modal-box {
       background: #fff;
       border-radius: 12px;
-      padding: 12px;
-      max-width: 92vw;
+      padding: 14px;
+      width: 100%;
+      max-width: 420px;
       max-height: 90vh;
       display: flex;
       flex-direction: column;
@@ -407,20 +424,46 @@
       gap: 10px;
     }
 
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      width: 100%;
+      text-align: left;
+    }
+
     .photo-modal-img {
       max-width: 100%;
-      max-height: 74vh;
+      max-height: 70vh;
       object-fit: contain;
       border-radius: 8px;
     }
 
-    .photo-modal-close {
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .modal-btn-primary {
       background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 8px;
-      padding: 8px 18px;
-      font-size: 1rem;
+      padding: 8px 14px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-btn-secondary {
+      background: #f3f4f6;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -468,23 +511,23 @@
       <div class="form-row-item">
         <div class="field">
           <label for="itemName">품명</label>
-          <input type="text" id="itemName" placeholder="예: 삼겹살, 만두" required />
+          <input type="text" id="itemName" placeholder="예: 한돈 삼겹살" autocomplete="off" required />
         </div>
 
         <div class="field">
-          <label for="quantity">수량</label>
-          <input type="text" id="quantity" placeholder="예: 2팩, 600g" required />
+          <label for="note">비고 (선택)</label>
+          <input type="text" id="note" placeholder="예: 2팩, 600g" autocomplete="off" />
         </div>
       </div>
 
       <div class="field">
         <label>사진 (선택)</label>
         <div class="photo-row">
-          <button type="button" class="photo-pick-btn" id="photoPickBtn">사진 촬영 / 선택</button>
+          <button type="button" class="photo-pick-btn" id="photoPickBtn">사진 선택</button>
           <button type="button" class="photo-clear-btn" id="photoClearBtn">사진 지우기</button>
           <span class="photo-status-text" id="photoStatusText">선택된 사진 없음</span>
         </div>
-        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+        <input type="file" id="photoInput" accept="image/*" style="display:none;" />
         <div class="photo-preview-wrap" id="photoPreviewWrap">
           <img id="photoPreviewImg" class="photo-preview-thumb" alt="선택한 사진 미리보기" />
         </div>
@@ -495,7 +538,7 @@
 
     <div class="card">
       <div class="toolbar">
-        <input type="search" id="searchInput" placeholder="품명·수량·날짜 검색" />
+        <input type="search" id="searchInput" placeholder="품명·비고·날짜 검색" />
         <select id="filterLocation">
           <option value="전체">전체 위치</option>
           <option value="냉장실">냉장실</option>
@@ -521,16 +564,35 @@
   </div>
 
   <!-- 사진 크게 보기 모달 -->
-  <div class="photo-modal" id="photoModal">
-    <div class="photo-modal-box">
+  <div class="modal-backdrop" id="photoModal">
+    <div class="modal-box">
+      <div class="modal-title" id="photoModalTitle">보관식품 사진</div>
       <img id="photoModalImg" class="photo-modal-img" alt="보관식품 사진 확대" />
-      <button type="button" class="photo-modal-close" id="photoModalCloseBtn">닫기</button>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn-secondary" id="photoModalReplaceBtn">사진 교체</button>
+        <button type="button" class="modal-btn-primary" id="photoModalCloseBtn">닫기</button>
+      </div>
     </div>
   </div>
 
+  <!-- 기존 리스트 항목 사진 교체용 파일 입력 -->
+  <input type="file" id="itemPhotoReplaceInput" accept="image/*" style="display:none;" />
+
   <script>
     const APP_BUILD_DATE = "2026-11-28";
-    const STORAGE_KEY = "fridge_inventory_items_v3";
+    const STORAGE_KEY = "fridge_inventory_items_v4";
+    const LOCATIONS = [
+      "냉장실",
+      "냉동실",
+      "냉동실 서랍1",
+      "냉동실 서랍2",
+      "냉동실 서랍3",
+      "냉동실 서랍4",
+      "냉동실 서랍5",
+      "냉동실 서랍6",
+      "김치냉장고",
+      "야채칸"
+    ];
 
     const LOCATION_COLORS = {
       "냉장실": { title: "#0f766e", badgeBg: "#ccfbf1", badgeText: "#115e59", border: "#0d9488" },
@@ -550,7 +612,7 @@
     const regDateEl = document.getElementById("regDate");
     const locationEl = document.getElementById("location");
     const itemNameEl = document.getElementById("itemName");
-    const quantityEl = document.getElementById("quantity");
+    const noteEl = document.getElementById("note");
     const foodFormEl = document.getElementById("foodForm");
     const searchInputEl = document.getElementById("searchInput");
     const filterLocationEl = document.getElementById("filterLocation");
@@ -570,12 +632,24 @@
     const photoPreviewImgEl = document.getElementById("photoPreviewImg");
 
     const photoModalEl = document.getElementById("photoModal");
+    const photoModalTitleEl = document.getElementById("photoModalTitle");
     const photoModalImgEl = document.getElementById("photoModalImg");
     const photoModalCloseBtnEl = document.getElementById("photoModalCloseBtn");
+    const photoModalReplaceBtnEl = document.getElementById("photoModalReplaceBtn");
+
+    const itemPhotoReplaceInputEl = document.getElementById("itemPhotoReplaceInput");
 
     let currentDraftPhoto = "";
+    let replacingPhotoItemId = "";
+    let editingLocationItemId = "";
+    let viewingPhotoItemId = "";
 
     document.getElementById("appVersion").textContent = `ver. ${APP_BUILD_DATE}`;
+
+    // 품명 입력 시 이전에 입력했던 문자가 남지 않도록 터치/포커스 시 비움
+    itemNameEl.addEventListener("focus", () => {
+      itemNameEl.value = "";
+    });
 
     function getTodayYYMMDD() {
       const now = new Date();
@@ -615,11 +689,13 @@
       if (currentDraftPhoto) {
         photoPreviewImgEl.src = currentDraftPhoto;
         photoPreviewWrapEl.style.display = "flex";
+        photoPickBtnEl.textContent = "사진 교체";
         photoClearBtnEl.style.display = "inline-block";
-        photoStatusTextEl.textContent = "사진 첨부됨";
+        photoStatusTextEl.textContent = "사진 선택됨";
       } else {
         photoPreviewImgEl.removeAttribute("src");
         photoPreviewWrapEl.style.display = "none";
+        photoPickBtnEl.textContent = "사진 선택";
         photoClearBtnEl.style.display = "none";
         photoStatusTextEl.textContent = "선택된 사진 없음";
       }
@@ -673,15 +749,18 @@
       }
     });
 
-    function openPhotoModal(src) {
-      if (!src) return;
-      photoModalImgEl.src = src;
+    function openPhotoModal(item) {
+      if (!item || !item.photo) return;
+      viewingPhotoItemId = item.id;
+      photoModalTitleEl.textContent = `${item.name} 사진`;
+      photoModalImgEl.src = item.photo;
       photoModalEl.classList.add("open");
     }
 
     function closePhotoModal() {
       photoModalEl.classList.remove("open");
       photoModalImgEl.removeAttribute("src");
+      viewingPhotoItemId = "";
     }
 
     photoModalCloseBtnEl.addEventListener("click", closePhotoModal);
@@ -691,10 +770,45 @@
       }
     });
 
+    photoModalReplaceBtnEl.addEventListener("click", () => {
+      if (!viewingPhotoItemId) return;
+      replacingPhotoItemId = viewingPhotoItemId;
+      itemPhotoReplaceInputEl.value = "";
+      itemPhotoReplaceInputEl.click();
+    });
+
+    itemPhotoReplaceInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file || !replacingPhotoItemId) return;
+
+      const idx = items.findIndex((it) => it.id === replacingPhotoItemId);
+      if (idx === -1) return;
+
+      try {
+        const compressed = await compressImageFile(file);
+        const prevPhoto = items[idx].photo;
+        items[idx].photo = compressed;
+        if (!saveItems(items)) {
+          items[idx].photo = prevPhoto;
+          return;
+        }
+        render();
+        if (viewingPhotoItemId === replacingPhotoItemId) {
+          photoModalImgEl.src = compressed;
+        }
+      } catch (err) {
+        alert("사진 교체 중 오류가 발생했습니다.");
+      } finally {
+        replacingPhotoItemId = "";
+      }
+    });
+
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+        if (raw) return JSON.parse(raw);
+        const legacy = localStorage.getItem("fridge_inventory_items_v3");
+        return legacy ? JSON.parse(legacy) : [];
       } catch (e) {
         return [];
       }
@@ -716,16 +830,25 @@
       return LOCATION_COLORS[loc] || DEFAULT_COLOR;
     }
 
+    function buildLocationSelectHtml(itemId, currentLoc) {
+      const optionsHtml = LOCATIONS.map((loc) => {
+        const selected = loc === currentLoc ? " selected" : "";
+        return `<option value="${escapeHtml(loc)}"${selected}>${escapeHtml(loc)}</option>`;
+      }).join("");
+      return `<select class="inline-loc-select" data-role="locSelect" data-id="${itemId}" aria-label="보관위치 선택">${optionsHtml}</select>`;
+    }
+
     function render() {
       const keyword = searchInputEl.value.trim().toLowerCase();
       const selectedLoc = filterLocationEl.value;
 
       const filtered = items.filter((item) => {
+        const noteText = item.note !== undefined ? item.note : (item.quantity || "");
         const nameMatch = String(item.name || "").toLowerCase().includes(keyword);
-        const qtyMatch = String(item.quantity || "").toLowerCase().includes(keyword);
+        const noteMatch = String(noteText || "").toLowerCase().includes(keyword);
         const dateMatch = String(item.date || "").toLowerCase().includes(keyword);
         const locMatch = selectedLoc === "전체" || item.location === selectedLoc;
-        return (nameMatch || qtyMatch || dateMatch) && locMatch;
+        return (nameMatch || noteMatch || dateMatch) && locMatch;
       });
 
       totalCountEl.textContent = `총 ${filtered.length}개 품목`;
@@ -740,24 +863,34 @@
         .map((item) => {
           const scheme = getColorScheme(item.location);
           const dateFormatted = normalizeYYMMDD(item.date);
+          const noteText = String(item.note !== undefined ? item.note : (item.quantity || "")).trim();
+          const noteBadgeHtml = noteText
+            ? `<span class="note-inline">${escapeHtml(noteText)}</span>`
+            : "";
           const thumbHtml = item.photo
             ? `<img src="${item.photo}" class="item-thumb" data-action="photo" data-id="${item.id}" alt="${escapeHtml(item.name)} 사진" />`
             : "";
+
+          const locationControlHtml =
+            editingLocationItemId === item.id
+              ? buildLocationSelectHtml(item.id, item.location)
+              : `<button type="button" class="badge" data-action="startLocEdit" data-id="${item.id}" style="background: ${scheme.badgeBg}; color: ${scheme.badgeText};" title="클릭하여 위치 변경">${escapeHtml(item.location)}</button>`;
 
           return `
             <div class="item-card" data-id="${item.id}" style="border-left-color: ${scheme.border};">
               <div class="row-top">
                 <span class="item-title" style="color: ${scheme.title};">${escapeHtml(item.name)}</span>
-                <span class="qty-inline">${escapeHtml(item.quantity)}</span>
+                ${noteBadgeHtml}
                 ${thumbHtml}
               </div>
               <div class="row-bottom">
                 <div class="item-meta">
-                  <span class="badge" style="background: ${scheme.badgeBg}; color: ${scheme.badgeText};">${escapeHtml(item.location)}</span>
+                  ${locationControlHtml}
                   <span>${escapeHtml(dateFormatted)}</span>
                 </div>
                 <div class="item-actions">
-                  <button type="button" class="edit-btn" data-action="edit" data-id="${item.id}">수정</button>
+                  <button type="button" class="act-btn" data-action="note" data-id="${item.id}">비고수정</button>
+                  <button type="button" class="act-btn" data-action="replacePhoto" data-id="${item.id}">사진교체</button>
                   <button type="button" class="del-btn" data-action="del" data-id="${item.id}">삭제</button>
                 </div>
               </div>
@@ -765,6 +898,13 @@
           `;
         })
         .join("");
+
+      if (editingLocationItemId) {
+        const activeSelect = itemListEl.querySelector(`select[data-role="locSelect"][data-id="${editingLocationItemId}"]`);
+        if (activeSelect) {
+          activeSelect.focus();
+        }
+      }
     }
 
     function escapeHtml(str) {
@@ -778,19 +918,20 @@
 
     foodFormEl.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = itemNameEl.value.trim();
+      // 품명 내 공백을 허용하되 양끝 불필요 공백만 제거
+      const name = itemNameEl.value.replace(/^\s+|\s+$/g, "");
       const date = getTodayYYMMDD();
       const location = locationEl.value;
-      const quantity = quantityEl.value.trim();
+      const note = noteEl.value.replace(/^\s+|\s+$/g, "");
 
-      if (!name || !date || !location || !quantity) return;
+      if (!name || !date || !location) return;
 
       const nextItems = [
         {
           id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
           date,
           name,
-          quantity,
+          note,
           location,
           photo: currentDraftPhoto || ""
         },
@@ -799,11 +940,12 @@
 
       if (!saveItems(nextItems)) return;
       items = nextItems;
+      editingLocationItemId = "";
       render();
 
       applyAutoTodayDate();
       itemNameEl.value = "";
-      quantityEl.value = "";
+      noteEl.value = "";
       updatePhotoDraftUI("");
       itemNameEl.focus();
     });
@@ -813,162 +955,4 @@
       if (!target) return;
 
       const id = target.dataset.id;
-      const action = target.dataset.action;
-      const idx = items.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-
-      if (action === "photo") {
-        openPhotoModal(items[idx].photo);
-      } else if (action === "edit") {
-        const nextQty = prompt("새 수량을 입력하세요 (예: 1팩, 300g, 절반)", items[idx].quantity);
-        if (nextQty !== null && nextQty.trim() !== "") {
-          items[idx].quantity = nextQty.trim();
-          saveItems(items);
-          render();
-        }
-      } else if (action === "del") {
-        items.splice(idx, 1);
-        saveItems(items);
-        render();
-      }
-    });
-
-    function toCsvCell(val) {
-      const s = String(val ?? "").replace(/"/g, '""');
-      return `"${s}"`;
-    }
-
-    exportCsvBtnEl.addEventListener("click", () => {
-      const header = ["등록일", "품명", "수량", "보관위치"];
-      const rows = items.map((it) => [
-        `'${normalizeYYMMDD(it.date)}`,
-        it.name,
-        it.quantity,
-        it.location
-      ]);
-      const csvContent = "\uFEFF" + [header, ...rows].map((r) => r.map(toCsvCell).join(",")).join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `냉장고_보관현황_${getTodayYYMMDD()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    function parseCsvLine(line) {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (inQuotes) {
-          if (ch === '"' && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            current += ch;
-          }
-        } else if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ",") {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-
-    importCsvBtnEl.addEventListener("click", () => {
-      csvFileInputEl.value = "";
-      csvFileInputEl.click();
-    });
-
-    csvFileInputEl.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const text = (await file.text()).replace(/^\uFEFF/, "");
-      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
-      if (lines.length === 0) return;
-
-      const imported = [];
-      for (let i = 0; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
-        if (cols.length < 2) continue;
-
-        if (i === 0 && (cols[0].includes("등록일") || cols[0].includes("날짜")) && cols[1].includes("품명")) {
-          continue;
-        }
-
-        const date = normalizeYYMMDD(cols[0]);
-        const name = String(cols[1] || "").trim();
-        const quantity = String(cols[2] || "1").trim();
-        const location = String(cols[3] || "냉장실").trim();
-
-        if (!name) continue;
-        imported.push({
-          id: String(Date.now()) + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
-          date,
-          name,
-          quantity: quantity || "1",
-          location: location || "냉장실",
-          photo: ""
-        });
-      }
-
-      if (imported.length === 0) {
-        alert("불러올 수 있는 보관식품 행이 없습니다. (열 순서: 등록일, 품명, 수량, 보관위치)");
-        return;
-      }
-
-      const merged = [...imported, ...items];
-      if (!saveItems(merged)) return;
-      items = merged;
-      render();
-      alert(`${imported.length}개 항목을 불러왔습니다.`);
-    });
-
-    searchInputEl.addEventListener("input", render);
-    filterLocationEl.addEventListener("change", render);
-
-    shareBtnEl.addEventListener("click", async () => {
-      const shareUrl = window.location.href;
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "냉장고 보관식품 현황관리",
-            text: "냉장고 보관식품 관리 앱 링크입니다.",
-            url: shareUrl
-          });
-          return;
-        } catch (err) {}
-      }
-      if (navigator.clipboard && shareUrl.startsWith("http")) {
-        await navigator.clipboard.writeText(shareUrl);
-        alert("앱 링크가 복사되었습니다. 카톡 채팅방에 붙여넣기하세요.");
-      } else {
-        alert("웹 호스팅 주소(https://...)로 배포한 뒤 링크 공유 버튼을 눌러주세요.");
-      }
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js")
-          .catch((err) => console.error("Service Worker 등록 실패:", err));
-      });
-    }
-
-    applyAutoTodayDate();
-    render();
-  </script>
-</body>
-</html>
+      const action = target
