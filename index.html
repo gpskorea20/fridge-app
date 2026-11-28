@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>냉장고 보관식품 현황관리</title>
+
+  <!-- 인라인 SVG 파비콘 및 PWA 매니페스트 -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%232563eb'/%3E%3Crect x='144' y='88' width='224' height='336' rx='28' fill='%23ffffff'/%3E%3Cline x1='144' y1='224' x2='368' y2='224' stroke='%232563eb' stroke-width='14'/%3E%3Cline x1='184' y1='140' x2='184' y2='188' stroke='%232563eb' stroke-width='16' stroke-linecap='round'/%3E%3Cline x1='184' y1='264' x2='184' y2='336' stroke='%232563eb' stroke-width='16' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="냉장고관리" />
+
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --badge-bg: #eff6ff;
+      --qty-bg: #f3f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .share-btn {
+      background: #fee500;
+      color: #191919;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    .submit-btn {
+      grid-column: 1 / -1;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .submit-btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar input {
+      flex: 1 1 180px;
+    }
+
+    .toolbar select {
+      flex: 0 1 170px;
+    }
+
+    .summary {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .item-main {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .item-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: var(--badge-bg);
+      color: var(--primary);
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-text-badge {
+      background: var(--qty-bg);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .edit-btn, .del-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .edit-btn {
+      color: var(--text);
+    }
+
+    .del-btn {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 12px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+      .item-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .item-actions {
+        width: 100%;
+        justify-content: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>냉장고 보관식품 현황관리</h1>
+      <button type="button" class="share-btn" id="shareBtn">링크 공유</button>
+    </header>
+
+    <form class="card form-grid" id="foodForm">
+      <div class="field">
+        <label for="regDate">날짜</label>
+        <input type="date" id="regDate" required />
+      </div>
+
+      <div class="field">
+        <label for="location">보관위치</label>
+        <select id="location" required>
+          <option value="냉장실">냉장실</option>
+          <option value="냉동실">냉동실</option>
+          <option value="냉동실 서랍1">냉동실 서랍1</option>
+          <option value="냉동실 서랍2">냉동실 서랍2</option>
+          <option value="냉동실 서랍3">냉동실 서랍3</option>
+          <option value="냉동실 서랍4">냉동실 서랍4</option>
+          <option value="냉동실 서랍5">냉동실 서랍5</option>
+          <option value="냉동실 서랍6">냉동실 서랍6</option>
+          <option value="김치냉장고">김치냉장고</option>
+          <option value="야채칸">야채칸</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="itemName">품명</label>
+        <input type="text" id="itemName" placeholder="예: 삼겹살, 고등어, 만두" required />
+      </div>
+
+      <div class="field">
+        <label for="quantity">수량</label>
+        <input type="text" id="quantity" placeholder="예: 2팩, 600g, 3봉지" required />
+      </div>
+
+      <button type="submit" class="submit-btn">보관식품 등록</button>
+    </form>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="search" id="searchInput" placeholder="품명 또는 수량 검색" />
+        <select id="filterLocation">
+          <option value="전체">전체 위치</option>
+          <option value="냉장실">냉장실</option>
+          <option value="냉동실">냉동실</option>
+          <option value="냉동실 서랍1">냉동실 서랍1</option>
+          <option value="냉동실 서랍2">냉동실 서랍2</option>
+          <option value="냉동실 서랍3">냉동실 서랍3</option>
+          <option value="냉동실 서랍4">냉동실 서랍4</option>
+          <option value="냉동실 서랍5">냉동실 서랍5</option>
+          <option value="냉동실 서랍6">냉동실 서랍6</option>
+          <option value="김치냉장고">김치냉장고</option>
+          <option value="야채칸">야채칸</option>
+        </select>
+      </div>
+
+      <div class="summary">
+        <span id="totalCount">총 0개 품목</span>
+        <span id="filterSummary">전체 보관</span>
+      </div>
+
+      <div class="item-list" id="itemList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "fridge_inventory_items_v2";
+
+    const regDateEl = document.getElementById("regDate");
+    const locationEl = document.getElementById("location");
+    const itemNameEl = document.getElementById("itemName");
+    const quantityEl = document.getElementById("quantity");
+    const foodFormEl = document.getElementById("foodForm");
+    const searchInputEl = document.getElementById("searchInput");
+    const filterLocationEl = document.getElementById("filterLocation");
+    const itemListEl = document.getElementById("itemList");
+    const totalCountEl = document.getElementById("totalCount");
+    const filterSummaryEl = document.getElementById("filterSummary");
+    const shareBtnEl = document.getElementById("shareBtn");
+
+    function getTodayString() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function loadItems() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveItems(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    let items = loadItems();
+
+    function render() {
+      const keyword = searchInputEl.value.trim().toLowerCase();
+      const selectedLoc = filterLocationEl.value;
+
+      const filtered = items.filter((item) => {
+        const matchesName = String(item.name || "").toLowerCase().includes(keyword);
+        const matchesQty = String(item.quantity || "").toLowerCase().includes(keyword);
+        const matchesLoc = selectedLoc === "전체" || item.location === selectedLoc;
+        return (matchesName || matchesQty) && matchesLoc;
+      });
+
+      totalCountEl.textContent = `총 ${filtered.length}개 품목`;
+      filterSummaryEl.textContent = selectedLoc === "전체" ? "전체 위치" : selectedLoc;
+
+      if (filtered.length === 0) {
+        itemListEl.innerHTML = `<div class="empty">등록된 보관식품이 없습니다.</div>`;
+        return;
+      }
+
+      itemListEl.innerHTML = filtered
+        .map(
+          (item) => `
+          <div class="item-card" data-id="${item.id}">
+            <div class="item-main">
+              <div class="item-title">${escapeHtml(item.name)}</div>
+              <div class="item-meta">
+                <span class="badge">${escapeHtml(item.location)}</span>
+                <span>등록일: ${escapeHtml(item.date)}</span>
+              </div>
+            </div>
+            <div class="item-actions">
+              <span class="qty-text-badge">${escapeHtml(item.quantity)}</span>
+              <button type="button" class="edit-btn" data-action="edit" data-id="${item.id}">수량수정</button>
+              <button type="button" class="del-btn" data-action="del" data-id="${item.id}">삭제</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    foodFormEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = itemNameEl.value.trim();
+      const date = regDateEl.value;
+      const location = locationEl.value;
+      const quantity = quantityEl.value.trim();
+
+      if (!name || !date || !location || !quantity) {
+        return;
+      }
+
+      items.unshift({
+        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+        date,
+        name,
+        quantity,
+        location
+      });
+
+      saveItems(items);
+      render();
+
+      itemNameEl.value = "";
+      quantityEl.value = "";
+      itemNameEl.focus();
+    });
+
+    itemListEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const targetIndex = items.findIndex((item) => item.id === id);
+      if (targetIndex === -1) return;
+
+      if (action === "edit") {
+        const currentQty = items[targetIndex].quantity;
+        const nextQty = prompt("새 수량을 입력하세요 (예: 1팩, 300g, 절반)", currentQty);
+        if (nextQty !== null && nextQty.trim() !== "") {
+          items[targetIndex].quantity = nextQty.trim();
+          saveItems(items);
+          render();
+        }
+      } else if (action === "del") {
+        items.splice(targetIndex, 1);
+        saveItems(items);
+        render();
+      }
+    });
+
+    searchInputEl.addEventListener("input", render);
+    filterLocationEl.addEventListener("change", render);
+
+    shareBtnEl.addEventListener("click", async () => {
+      const shareUrl = window.location.href;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: "냉장고 보관식품 현황관리",
+            text: "냉장고 보관식품 관리 앱 링크입니다.",
+            url: shareUrl
+          });
+          return;
+        } catch (err) {
+          // 공유 창 취소 시 무시
+        }
+      }
+
+      if (navigator.clipboard && shareUrl.startsWith("http")) {
+        await navigator.clipboard.writeText(shareUrl);
+        alert("앱 링크가 복사되었습니다. 카톡 채팅방에 붙여넣기하세요.");
+      } else {
+        alert("웹 호스팅 주소(https://...)로 배포한 뒤 링크 공유 버튼을 눌러주세요.");
+      }
+    });
+
+    // 서비스 워커 등록
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js")
+          .catch((err) => console.error("Service Worker 등록 실패:", err));
+      });
+    }
+
+    regDateEl.value = getTodayString();
+    render();
+  </script>
+</body>
+</html>
