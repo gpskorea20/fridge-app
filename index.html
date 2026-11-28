@@ -125,9 +125,22 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
-    .form-grid {
+    .form-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-row-top {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* 품명과 수량을 한 줄에 3:2 비율로 배치 */
+    .form-row-item {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
       gap: 8px;
     }
 
@@ -135,6 +148,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      min-width: 0;
     }
 
     label {
@@ -159,7 +173,7 @@
     }
 
     .submit-btn {
-      grid-column: 1 / -1;
+      width: 100%;
       background: var(--primary);
       color: #fff;
       border: none;
@@ -203,7 +217,6 @@
       font-weight: 700;
     }
 
-    /* 간격을 줄인 2줄 목록 카드 */
     .item-list {
       display: flex;
       flex-direction: column;
@@ -221,7 +234,6 @@
       gap: 5px;
     }
 
-    /* 1번째 줄: 품명 + 수량 */
     .row-top {
       display: flex;
       align-items: center;
@@ -249,7 +261,6 @@
       flex-shrink: 0;
     }
 
-    /* 2번째 줄: 보관위치 + 등록일 + 수정/삭제 버튼 */
     .row-bottom {
       display: flex;
       justify-content: space-between;
@@ -305,12 +316,6 @@
       color: var(--muted);
       font-size: 1rem;
     }
-
-    @media (max-width: 480px) {
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-    }
   </style>
 </head>
 <body>
@@ -328,36 +333,40 @@
       </div>
     </header>
 
-    <form class="card form-grid" id="foodForm">
-      <div class="field">
-        <label for="regDate">등록일 (yy-mm-dd)</label>
-        <input type="text" id="regDate" placeholder="예: 26-11-28" maxlength="8" required />
+    <form class="card form-rows" id="foodForm">
+      <div class="form-row-top">
+        <div class="field">
+          <label for="regDate">등록일 (yy-mm-dd)</label>
+          <input type="text" id="regDate" placeholder="예: 26-11-28" maxlength="8" required />
+        </div>
+
+        <div class="field">
+          <label for="location">보관위치</label>
+          <select id="location" required>
+            <option value="냉장실">냉장실</option>
+            <option value="냉동실">냉동실</option>
+            <option value="냉동실 서랍1">냉동실 서랍1</option>
+            <option value="냉동실 서랍2">냉동실 서랍2</option>
+            <option value="냉동실 서랍3">냉동실 서랍3</option>
+            <option value="냉동실 서랍4">냉동실 서랍4</option>
+            <option value="냉동실 서랍5">냉동실 서랍5</option>
+            <option value="냉동실 서랍6">냉동실 서랍6</option>
+            <option value="김치냉장고">김치냉장고</option>
+            <option value="야채칸">야채칸</option>
+          </select>
+        </div>
       </div>
 
-      <div class="field">
-        <label for="location">보관위치</label>
-        <select id="location" required>
-          <option value="냉장실">냉장실</option>
-          <option value="냉동실">냉동실</option>
-          <option value="냉동실 서랍1">냉동실 서랍1</option>
-          <option value="냉동실 서랍2">냉동실 서랍2</option>
-          <option value="냉동실 서랍3">냉동실 서랍3</option>
-          <option value="냉동실 서랍4">냉동실 서랍4</option>
-          <option value="냉동실 서랍5">냉동실 서랍5</option>
-          <option value="냉동실 서랍6">냉동실 서랍6</option>
-          <option value="김치냉장고">김치냉장고</option>
-          <option value="야채칸">야채칸</option>
-        </select>
-      </div>
+      <div class="form-row-item">
+        <div class="field">
+          <label for="itemName">품명</label>
+          <input type="text" id="itemName" placeholder="예: 삼겹살, 만두" required />
+        </div>
 
-      <div class="field">
-        <label for="itemName">품명</label>
-        <input type="text" id="itemName" placeholder="예: 삼겹살, 고등어, 만두" required />
-      </div>
-
-      <div class="field">
-        <label for="quantity">수량</label>
-        <input type="text" id="quantity" placeholder="예: 2팩, 600g, 3봉지" required />
+        <div class="field">
+          <label for="quantity">수량</label>
+          <input type="text" id="quantity" placeholder="예: 2팩, 600g" required />
+        </div>
       </div>
 
       <button type="submit" class="submit-btn">보관식품 등록</button>
@@ -398,169 +407,4 @@
       "냉장실": { title: "#0f766e", badgeBg: "#ccfbf1", badgeText: "#115e59", border: "#0d9488" },
       "냉동실": { title: "#1d4ed8", badgeBg: "#dbeafe", badgeText: "#1e40af", border: "#2563eb" },
       "냉동실 서랍1": { title: "#1e40af", badgeBg: "#e0e7ff", badgeText: "#3730a3", border: "#4f46e5" },
-      "냉동실 서랍2": { title: "#0369a1", badgeBg: "#e0f2fe", badgeText: "#075985", border: "#0284c7" },
-      "냉동실 서랍3": { title: "#6d28d9", badgeBg: "#ede9fe", badgeText: "#5b21b6", border: "#7c3aed" },
-      "냉동실 서랍4": { title: "#be185d", badgeBg: "#fce7f3", badgeText: "#9d174d", border: "#db2777" },
-      "냉동실 서랍5": { title: "#b45309", badgeBg: "#fef3c7", badgeText: "#92400e", border: "#d97706" },
-      "냉동실 서랍6": { title: "#4338ca", badgeBg: "#e0e7ff", badgeText: "#312e81", border: "#4338ca" },
-      "김치냉장고": { title: "#b91c1c", badgeBg: "#fee2e2", badgeText: "#991b1b", border: "#dc2626" },
-      "야채칸": { title: "#15803d", badgeBg: "#dcfce7", badgeText: "#166534", border: "#16a34a" }
-    };
-
-    const DEFAULT_COLOR = { title: "#111827", badgeBg: "#eff6ff", badgeText: "#1d4ed8", border: "#2563eb" };
-
-    const regDateEl = document.getElementById("regDate");
-    const locationEl = document.getElementById("location");
-    const itemNameEl = document.getElementById("itemName");
-    const quantityEl = document.getElementById("quantity");
-    const foodFormEl = document.getElementById("foodForm");
-    const searchInputEl = document.getElementById("searchInput");
-    const filterLocationEl = document.getElementById("filterLocation");
-    const itemListEl = document.getElementById("itemList");
-    const totalCountEl = document.getElementById("totalCount");
-    const filterSummaryEl = document.getElementById("filterSummary");
-    const shareBtnEl = document.getElementById("shareBtn");
-    const exportCsvBtnEl = document.getElementById("exportCsvBtn");
-    const importCsvBtnEl = document.getElementById("importCsvBtn");
-    const csvFileInputEl = document.getElementById("csvFileInput");
-
-    document.getElementById("appVersion").textContent = `ver. ${APP_BUILD_DATE}`;
-
-    function getTodayYYMMDD() {
-      const now = new Date();
-      const yy = String(now.getFullYear()).slice(-2);
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      return `${yy}-${mm}-${dd}`;
-    }
-
-    function normalizeYYMMDD(rawDate) {
-      const cleaned = String(rawDate || "").replace(/^'/, "").trim();
-      const m4 = cleaned.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})$/);
-      if (m4) {
-        return `${m4[1].slice(-2)}-${m4[2].padStart(2, "0")}-${m4[3].padStart(2, "0")}`;
-      }
-      const m2 = cleaned.match(/^(\d{2})[-./](\d{1,2})[-./](\d{1,2})$/);
-      if (m2) {
-        return `${m2[1]}-${m2[2].padStart(2, "0")}-${m2[3].padStart(2, "0")}`;
-      }
-      return cleaned || getTodayYYMMDD();
-    }
-
-    function loadItems() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveItems(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-    }
-
-    let items = loadItems();
-
-    function getColorScheme(loc) {
-      return LOCATION_COLORS[loc] || DEFAULT_COLOR;
-    }
-
-    function render() {
-      const keyword = searchInputEl.value.trim().toLowerCase();
-      const selectedLoc = filterLocationEl.value;
-
-      const filtered = items.filter((item) => {
-        const nameMatch = String(item.name || "").toLowerCase().includes(keyword);
-        const qtyMatch = String(item.quantity || "").toLowerCase().includes(keyword);
-        const dateMatch = String(item.date || "").toLowerCase().includes(keyword);
-        const locMatch = selectedLoc === "전체" || item.location === selectedLoc;
-        return (nameMatch || qtyMatch || dateMatch) && locMatch;
-      });
-
-      totalCountEl.textContent = `총 ${filtered.length}개 품목`;
-      filterSummaryEl.textContent = selectedLoc === "전체" ? "전체 위치" : selectedLoc;
-
-      if (filtered.length === 0) {
-        itemListEl.innerHTML = `<div class="empty">등록된 보관식품이 없습니다.</div>`;
-        return;
-      }
-
-      itemListEl.innerHTML = filtered
-        .map((item) => {
-          const scheme = getColorScheme(item.location);
-          const dateFormatted = normalizeYYMMDD(item.date);
-          return `
-            <div class="item-card" data-id="${item.id}" style="border-left-color: ${scheme.border};">
-              <div class="row-top">
-                <span class="item-title" style="color: ${scheme.title};">${escapeHtml(item.name)}</span>
-                <span class="qty-inline">${escapeHtml(item.quantity)}</span>
-              </div>
-              <div class="row-bottom">
-                <div class="item-meta">
-                  <span class="badge" style="background: ${scheme.badgeBg}; color: ${scheme.badgeText};">${escapeHtml(item.location)}</span>
-                  <span>${escapeHtml(dateFormatted)}</span>
-                </div>
-                <div class="item-actions">
-                  <button type="button" class="edit-btn" data-action="edit" data-id="${item.id}">수정</button>
-                  <button type="button" class="del-btn" data-action="del" data-id="${item.id}">삭제</button>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#039;");
-    }
-
-    foodFormEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const name = itemNameEl.value.trim();
-      const date = normalizeYYMMDD(regDateEl.value);
-      const location = locationEl.value;
-      const quantity = quantityEl.value.trim();
-
-      if (!name || !date || !location || !quantity) return;
-
-      items.unshift({
-        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
-        date,
-        name,
-        quantity,
-        location
-      });
-
-      saveItems(items);
-      render();
-
-      regDateEl.value = date;
-      itemNameEl.value = "";
-      quantityEl.value = "";
-      itemNameEl.focus();
-    });
-
-    itemListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
-
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
-      const idx = items.findIndex((item) => item.id === id);
-      if (idx === -1) return;
-
-      if (action === "edit") {
-        const nextQty = prompt("새 수량을 입력하세요 (예: 1팩, 300g, 절반)", items[idx].quantity);
-        if (nextQty !== null && nextQty.trim() !== "") {
-          items[idx].quantity = nextQty.trim();
-          saveItems(items);
-          render();
-        }
-      } else
+      "냉동
