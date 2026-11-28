@@ -137,6 +137,7 @@
       gap: 8px;
     }
 
+    /* 품명과 수량을 한 줄에 3:2 비율로 배치 */
     .form-row-item {
       display: grid;
       grid-template-columns: 3fr 2fr;
@@ -169,6 +170,57 @@
     input:focus, select:focus {
       outline: 2px solid rgba(37, 99, 235, 0.25);
       border-color: var(--primary);
+    }
+
+    .photo-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .photo-pick-btn {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-clear-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
+
+    .photo-preview-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .photo-preview-thumb {
+      width: 64px;
+      height: 64px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .photo-status-text {
+      font-size: 0.92rem;
+      color: var(--muted);
+      font-weight: 600;
     }
 
     .submit-btn {
@@ -260,6 +312,17 @@
       flex-shrink: 0;
     }
 
+    .item-thumb {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+
     .row-bottom {
       display: flex;
       justify-content: space-between;
@@ -315,6 +378,52 @@
       color: var(--muted);
       font-size: 1rem;
     }
+
+    /* 사진 확대 보기 모달 */
+    .photo-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .photo-modal.open {
+      display: flex;
+    }
+
+    .photo-modal-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      max-width: 92vw;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .photo-modal-img {
+      max-width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 8px;
+    }
+
+    .photo-modal-close {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -368,6 +477,19 @@
         </div>
       </div>
 
+      <div class="field">
+        <label>사진 (선택)</label>
+        <div class="photo-row">
+          <button type="button" class="photo-pick-btn" id="photoPickBtn">사진 촬영 / 선택</button>
+          <button type="button" class="photo-clear-btn" id="photoClearBtn">사진 지우기</button>
+          <span class="photo-status-text" id="photoStatusText">선택된 사진 없음</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none;" />
+        <div class="photo-preview-wrap" id="photoPreviewWrap">
+          <img id="photoPreviewImg" class="photo-preview-thumb" alt="선택한 사진 미리보기" />
+        </div>
+      </div>
+
       <button type="submit" class="submit-btn">보관식품 등록</button>
     </form>
 
@@ -395,6 +517,14 @@
       </div>
 
       <div class="item-list" id="itemList"></div>
+    </div>
+  </div>
+
+  <!-- 사진 크게 보기 모달 -->
+  <div class="photo-modal" id="photoModal">
+    <div class="photo-modal-box">
+      <img id="photoModalImg" class="photo-modal-img" alt="보관식품 사진 확대" />
+      <button type="button" class="photo-modal-close" id="photoModalCloseBtn">닫기</button>
     </div>
   </div>
 
@@ -432,6 +562,19 @@
     const importCsvBtnEl = document.getElementById("importCsvBtn");
     const csvFileInputEl = document.getElementById("csvFileInput");
 
+    const photoPickBtnEl = document.getElementById("photoPickBtn");
+    const photoClearBtnEl = document.getElementById("photoClearBtn");
+    const photoInputEl = document.getElementById("photoInput");
+    const photoStatusTextEl = document.getElementById("photoStatusText");
+    const photoPreviewWrapEl = document.getElementById("photoPreviewWrap");
+    const photoPreviewImgEl = document.getElementById("photoPreviewImg");
+
+    const photoModalEl = document.getElementById("photoModal");
+    const photoModalImgEl = document.getElementById("photoModalImg");
+    const photoModalCloseBtnEl = document.getElementById("photoModalCloseBtn");
+
+    let currentDraftPhoto = "";
+
     document.getElementById("appVersion").textContent = `ver. ${APP_BUILD_DATE}`;
 
     function getTodayYYMMDD() {
@@ -467,6 +610,87 @@
       }
     });
 
+    function updatePhotoDraftUI(dataUrl) {
+      currentDraftPhoto = dataUrl || "";
+      if (currentDraftPhoto) {
+        photoPreviewImgEl.src = currentDraftPhoto;
+        photoPreviewWrapEl.style.display = "flex";
+        photoClearBtnEl.style.display = "inline-block";
+        photoStatusTextEl.textContent = "사진 첨부됨";
+      } else {
+        photoPreviewImgEl.removeAttribute("src");
+        photoPreviewWrapEl.style.display = "none";
+        photoClearBtnEl.style.display = "none";
+        photoStatusTextEl.textContent = "선택된 사진 없음";
+      }
+    }
+
+    function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = reader.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    photoPickBtnEl.addEventListener("click", () => {
+      photoInputEl.value = "";
+      photoInputEl.click();
+    });
+
+    photoClearBtnEl.addEventListener("click", () => {
+      photoInputEl.value = "";
+      updatePhotoDraftUI("");
+    });
+
+    photoInputEl.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        const compressed = await compressImageFile(file);
+        updatePhotoDraftUI(compressed);
+      } catch (err) {
+        alert("사진을 불러오는 중 오류가 발생했습니다.");
+      }
+    });
+
+    function openPhotoModal(src) {
+      if (!src) return;
+      photoModalImgEl.src = src;
+      photoModalEl.classList.add("open");
+    }
+
+    function closePhotoModal() {
+      photoModalEl.classList.remove("open");
+      photoModalImgEl.removeAttribute("src");
+    }
+
+    photoModalCloseBtnEl.addEventListener("click", closePhotoModal);
+    photoModalEl.addEventListener("click", (e) => {
+      if (e.target === photoModalEl) {
+        closePhotoModal();
+      }
+    });
+
     function loadItems() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -477,7 +701,13 @@
     }
 
     function saveItems(list) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        return true;
+      } catch (e) {
+        alert("저장 공간(localStorage)이 가득 찼습니다. 일부 항목이나 사진을 삭제해 주세요.");
+        return false;
+      }
     }
 
     let items = loadItems();
@@ -510,11 +740,16 @@
         .map((item) => {
           const scheme = getColorScheme(item.location);
           const dateFormatted = normalizeYYMMDD(item.date);
+          const thumbHtml = item.photo
+            ? `<img src="${item.photo}" class="item-thumb" data-action="photo" data-id="${item.id}" alt="${escapeHtml(item.name)} 사진" />`
+            : "";
+
           return `
             <div class="item-card" data-id="${item.id}" style="border-left-color: ${scheme.border};">
               <div class="row-top">
                 <span class="item-title" style="color: ${scheme.title};">${escapeHtml(item.name)}</span>
                 <span class="qty-inline">${escapeHtml(item.quantity)}</span>
+                ${thumbHtml}
               </div>
               <div class="row-bottom">
                 <div class="item-meta">
@@ -550,33 +785,41 @@
 
       if (!name || !date || !location || !quantity) return;
 
-      items.unshift({
-        id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
-        date,
-        name,
-        quantity,
-        location
-      });
+      const nextItems = [
+        {
+          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7),
+          date,
+          name,
+          quantity,
+          location,
+          photo: currentDraftPhoto || ""
+        },
+        ...items
+      ];
 
-      saveItems(items);
+      if (!saveItems(nextItems)) return;
+      items = nextItems;
       render();
 
       applyAutoTodayDate();
       itemNameEl.value = "";
       quantityEl.value = "";
+      updatePhotoDraftUI("");
       itemNameEl.focus();
     });
 
     itemListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-action]");
-      if (!btn) return;
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
 
-      const id = btn.dataset.id;
-      const action = btn.dataset.action;
+      const id = target.dataset.id;
+      const action = target.dataset.action;
       const idx = items.findIndex((item) => item.id === id);
       if (idx === -1) return;
 
-      if (action === "edit") {
+      if (action === "photo") {
+        openPhotoModal(items[idx].photo);
+      } else if (action === "edit") {
         const nextQty = prompt("새 수량을 입력하세요 (예: 1팩, 300g, 절반)", items[idx].quantity);
         if (nextQty !== null && nextQty.trim() !== "") {
           items[idx].quantity = nextQty.trim();
@@ -676,7 +919,8 @@
           date,
           name,
           quantity: quantity || "1",
-          location: location || "냉장실"
+          location: location || "냉장실",
+          photo: ""
         });
       }
 
@@ -685,8 +929,9 @@
         return;
       }
 
-      items = [...imported, ...items];
-      saveItems(items);
+      const merged = [...imported, ...items];
+      if (!saveItems(merged)) return;
+      items = merged;
       render();
       alert(`${imported.length}개 항목을 불러왔습니다.`);
     });
