@@ -78,6 +78,7 @@
       background: #dbeafe;
       padding: 3px 9px;
       border-radius: 999px;
+      white-space: pre;
     }
 
     .header-actions {
@@ -379,21 +380,15 @@
       margin-left: auto;
     }
 
-    .act-btn, .del-btn {
-      border: 1px solid var(--border);
-      background: #fff;
+    .del-btn {
+      border: 1px solid #fecaca;
+      background: #fef2f2;
+      color: var(--danger);
       border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.9rem;
+      padding: 4px 9px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
-      color: var(--text);
-    }
-
-    .del-btn {
-      color: var(--danger);
-      border-color: #fecaca;
-      background: #fef2f2;
     }
 
     .empty {
@@ -481,7 +476,7 @@
     <header>
       <div class="title-group">
         <h1>냉장고 보관식품 현황관리</h1>
-        <span class="ver-badge" id="appVersion">ver. 11-28-20-28</span>
+        <span class="ver-badge" id="appVersion">ver. 11-28  20:34</span>
       </div>
       <div class="header-actions">
         <button type="button" class="btn-sm excel-down-btn" id="exportCsvBtn">엑셀 다운로드</button>
@@ -530,13 +525,13 @@
       <div class="field">
         <label>사진 (선택)</label>
         <div class="photo-row">
-          <label for="photoInput" class="photo-pick-label" id="photoPickLabel">사진 선택</label>
+          <label for="photoInput" class="photo-pick-label" id="photoPickLabel">사진 촬영</label>
           <button type="button" class="photo-clear-btn" id="photoClearBtn">사진 지우기</button>
-          <span class="photo-status-text" id="photoStatusText">선택된 사진 없음</span>
+          <span class="photo-status-text" id="photoStatusText">촬영된 사진 없음</span>
         </div>
-        <input type="file" id="photoInput" accept="image/*" class="hidden-file-input" />
+        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden-file-input" />
         <div class="photo-preview-wrap" id="photoPreviewWrap">
-          <img id="photoPreviewImg" class="photo-preview-thumb" alt="선택한 사진 미리보기" />
+          <img id="photoPreviewImg" class="photo-preview-thumb" alt="촬영한 사진 미리보기" />
         </div>
       </div>
 
@@ -576,18 +571,18 @@
       <div class="modal-title" id="photoModalTitle">보관식품 사진</div>
       <img id="photoModalImg" class="photo-modal-img" alt="보관식품 사진 확대" />
       <div class="modal-actions">
-        <label for="itemPhotoReplaceInput" class="modal-btn-secondary" id="photoModalReplaceLabel">사진 교체</label>
+        <label for="itemPhotoReplaceInput" class="modal-btn-secondary" id="photoModalReplaceLabel">사진교체</label>
         <button type="button" class="modal-btn-primary" id="photoModalCloseBtn">닫기</button>
       </div>
     </div>
   </div>
 
-  <!-- 기존 리스트 항목 사진 교체용 파일 입력 -->
-  <input type="file" id="itemPhotoReplaceInput" accept="image/*" class="hidden-file-input" />
+  <!-- 사진 보기 모달 내 사진 교체용 카메라 입력 -->
+  <input type="file" id="itemPhotoReplaceInput" accept="image/*" capture="environment" class="hidden-file-input" />
 
   <script>
-    // mm-dd-hh-mm 버전 표시
-    const APP_VERSION_MDHM = "11-28-20-28";
+    // mm-dd  hh:mm 버전 표시
+    const APP_VERSION_MDHHMM = "11-28  20:34";
     const STORAGE_KEY = "fridge_inventory_items_v4";
     const LOCATIONS = [
       "냉장실",
@@ -652,7 +647,7 @@
     let editingLocationItemId = "";
     let viewingPhotoItemId = "";
 
-    document.getElementById("appVersion").textContent = `ver. ${APP_VERSION_MDHM}`;
+    document.getElementById("appVersion").textContent = `ver. ${APP_VERSION_MDHHMM}`;
 
     itemNameEl.addEventListener("focus", () => {
       itemNameEl.value = "";
@@ -696,15 +691,15 @@
       if (currentDraftPhoto) {
         photoPreviewImgEl.src = currentDraftPhoto;
         photoPreviewWrapEl.style.display = "flex";
-        photoPickLabelEl.textContent = "사진 교체";
+        photoPickLabelEl.textContent = "사진 재촬영";
         photoClearBtnEl.style.display = "inline-block";
-        photoStatusTextEl.textContent = "사진 선택됨";
+        photoStatusTextEl.textContent = "사진 촬영됨";
       } else {
         photoPreviewImgEl.removeAttribute("src");
         photoPreviewWrapEl.style.display = "none";
-        photoPickLabelEl.textContent = "사진 선택";
+        photoPickLabelEl.textContent = "사진 촬영";
         photoClearBtnEl.style.display = "none";
-        photoStatusTextEl.textContent = "선택된 사진 없음";
+        photoStatusTextEl.textContent = "촬영된 사진 없음";
       }
     }
 
@@ -891,8 +886,6 @@
                   <span>${escapeHtml(dateFormatted)}</span>
                 </div>
                 <div class="item-actions">
-                  <button type="button" class="act-btn" data-action="note" data-id="${item.id}">비고수정</button>
-                  <button type="button" class="act-btn" data-action="replacePhoto" data-id="${item.id}">사진교체</button>
                   <button type="button" class="del-btn" data-action="del" data-id="${item.id}">삭제</button>
                 </div>
               </div>
@@ -965,18 +958,6 @@
         render();
       } else if (action === "photo") {
         openPhotoModal(items[idx]);
-      } else if (action === "note") {
-        const currentNote = items[idx].note !== undefined ? items[idx].note : (items[idx].quantity || "");
-        const nextNote = prompt("새 비고를 입력하세요 (비워두면 삭제됨)", currentNote);
-        if (nextNote !== null) {
-          items[idx].note = nextNote.replace(/^\s+|\s+$/g, "");
-          saveItems(items);
-          render();
-        }
-      } else if (action === "replacePhoto") {
-        replacingPhotoItemId = id;
-        itemPhotoReplaceInputEl.value = "";
-        itemPhotoReplaceInputEl.click();
       } else if (action === "del") {
         if (editingLocationItemId === id) {
           editingLocationItemId = "";
