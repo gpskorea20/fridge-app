@@ -20,8 +20,8 @@
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --text: #111827;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --muted: #4b5563;
+      --border: #d1d5db;
       --danger: #dc2626;
       --qty-bg: #f3f4f6;
     }
@@ -33,11 +33,16 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
     }
 
+    html {
+      font-size: 16px;
+    }
+
     body {
       background: var(--bg);
       color: var(--text);
       padding: 10px;
-      line-height: 1.25;
+      line-height: 1.35;
+      font-size: 1rem;
     }
 
     .container {
@@ -49,8 +54,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 8px;
+      gap: 8px;
+      margin-bottom: 10px;
       flex-wrap: wrap;
     }
 
@@ -62,16 +67,16 @@
     }
 
     h1 {
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 800;
     }
 
     .ver-badge {
-      font-size: 0.72rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: #1e40af;
       background: #dbeafe;
-      padding: 2px 7px;
+      padding: 3px 9px;
       border-radius: 999px;
     }
 
@@ -84,9 +89,9 @@
 
     .btn-sm {
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 9px;
-      font-size: 0.78rem;
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
       background: #fff;
@@ -115,35 +120,35 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
     }
 
     .form-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 8px;
     }
 
     .field {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 4px;
     }
 
     label {
-      font-size: 0.74rem;
+      font-size: 0.95rem;
       font-weight: 700;
       color: var(--muted);
     }
 
     input, select {
       width: 100%;
-      padding: 7px 9px;
+      padding: 9px 10px;
       border: 1px solid var(--border);
-      border-radius: 7px;
-      font-size: 0.88rem;
+      border-radius: 8px;
+      font-size: 1rem;
       background: #fff;
       color: var(--text);
     }
@@ -158,9 +163,9 @@
       background: var(--primary);
       color: #fff;
       border: none;
-      border-radius: 7px;
-      padding: 9px;
-      font-size: 0.9rem;
+      border-radius: 8px;
+      padding: 11px;
+      font-size: 1.05rem;
       font-weight: 700;
       cursor: pointer;
       margin-top: 2px;
@@ -172,48 +177,48 @@
 
     .toolbar {
       display: flex;
-      gap: 6px;
-      margin-bottom: 6px;
+      gap: 8px;
+      margin-bottom: 8px;
       flex-wrap: wrap;
     }
 
     .toolbar input {
-      flex: 1 1 150px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
+      flex: 1 1 180px;
+      padding: 8px 10px;
+      font-size: 1rem;
     }
 
     .toolbar select {
-      flex: 0 1 145px;
-      padding: 6px 8px;
-      font-size: 0.84rem;
+      flex: 0 1 175px;
+      padding: 8px 10px;
+      font-size: 1rem;
     }
 
     .summary {
-      font-size: 0.78rem;
+      font-size: 0.95rem;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
-      font-weight: 600;
+      font-weight: 700;
     }
 
     /* 간격을 줄인 2줄 목록 카드 */
     .item-list {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .item-card {
       background: #fff;
       border: 1px solid var(--border);
-      border-left: 4px solid #2563eb;
-      border-radius: 7px;
-      padding: 5px 8px;
+      border-left: 5px solid #2563eb;
+      border-radius: 8px;
+      padding: 7px 10px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 5px;
     }
 
     /* 1번째 줄: 품명 + 수량 */
@@ -222,10 +227,11 @@
       align-items: center;
       gap: 8px;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .item-title {
-      font-size: 1.15rem;
+      font-size: 1.22rem;
       font-weight: 800;
       letter-spacing: -0.01em;
       word-break: break-word;
@@ -234,10 +240,10 @@
     .qty-inline {
       background: var(--qty-bg);
       color: var(--text);
-      font-weight: 700;
-      font-size: 0.86rem;
-      padding: 2px 7px;
-      border-radius: 5px;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 2px 9px;
+      border-radius: 6px;
       border: 1px solid var(--border);
       white-space: nowrap;
       flex-shrink: 0;
@@ -249,37 +255,40 @@
       justify-content: space-between;
       align-items: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
     .item-meta {
       display: flex;
       align-items: center;
-      gap: 6px;
-      font-size: 0.74rem;
+      gap: 7px;
+      font-size: 0.95rem;
+      font-weight: 600;
       color: var(--muted);
       flex-wrap: wrap;
     }
 
     .badge {
-      font-weight: 700;
-      padding: 1px 6px;
+      font-weight: 800;
+      padding: 2px 8px;
       border-radius: 999px;
-      font-size: 0.7rem;
+      font-size: 0.92rem;
     }
 
     .item-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       flex-shrink: 0;
+      margin-left: auto;
     }
 
     .edit-btn, .del-btn {
       border: 1px solid var(--border);
       background: #fff;
-      border-radius: 5px;
-      padding: 3px 7px;
-      font-size: 0.74rem;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 0.92rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -292,18 +301,14 @@
 
     .empty {
       text-align: center;
-      padding: 18px 8px;
+      padding: 20px 8px;
       color: var(--muted);
-      font-size: 0.85rem;
+      font-size: 1rem;
     }
 
-    @media (max-width: 520px) {
-      .item-title {
-        font-size: 1.08rem;
-      }
-      .edit-btn, .del-btn {
-        padding: 3px 6px;
-        font-size: 0.72rem;
+    @media (max-width: 480px) {
+      .form-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -494,7 +499,7 @@
               <div class="row-bottom">
                 <div class="item-meta">
                   <span class="badge" style="background: ${scheme.badgeBg}; color: ${scheme.badgeText};">${escapeHtml(item.location)}</span>
-                  <span>등록일: ${escapeHtml(dateFormatted)}</span>
+                  <span>${escapeHtml(dateFormatted)}</span>
                 </div>
                 <div class="item-actions">
                   <button type="button" class="edit-btn" data-action="edit" data-id="${item.id}">수정</button>
@@ -558,147 +563,4 @@
           saveItems(items);
           render();
         }
-      } else if (action === "del") {
-        items.splice(idx, 1);
-        saveItems(items);
-        render();
-      }
-    });
-
-    function toCsvCell(val) {
-      const s = String(val ?? "").replace(/"/g, '""');
-      return `"${s}"`;
-    }
-
-    exportCsvBtnEl.addEventListener("click", () => {
-      const header = ["등록일", "품명", "수량", "보관위치"];
-      const rows = items.map((it) => [
-        `'${normalizeYYMMDD(it.date)}`,
-        it.name,
-        it.quantity,
-        it.location
-      ]);
-      const csvContent = "\uFEFF" + [header, ...rows].map((r) => r.map(toCsvCell).join(",")).join("\r\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `냉장고_보관현황_${getTodayYYMMDD()}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    });
-
-    function parseCsvLine(line) {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (inQuotes) {
-          if (ch === '"' && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            current += ch;
-          }
-        } else if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ",") {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
-
-    importCsvBtnEl.addEventListener("click", () => {
-      csvFileInputEl.value = "";
-      csvFileInputEl.click();
-    });
-
-    csvFileInputEl.addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-
-      const text = (await file.text()).replace(/^\uFEFF/, "");
-      const lines = text.split(/\r?\n/).filter((l) => l.trim() !== "");
-      if (lines.length === 0) return;
-
-      const imported = [];
-      for (let i = 0; i < lines.length; i++) {
-        const cols = parseCsvLine(lines[i]);
-        if (cols.length < 2) continue;
-
-        if (i === 0 && (cols[0].includes("등록일") || cols[0].includes("날짜")) && cols[1].includes("품명")) {
-          continue;
-        }
-
-        const date = normalizeYYMMDD(cols[0]);
-        const name = String(cols[1] || "").trim();
-        const quantity = String(cols[2] || "1").trim();
-        const location = String(cols[3] || "냉장실").trim();
-
-        if (!name) continue;
-        imported.push({
-          id: String(Date.now()) + "_" + i + "_" + Math.random().toString(36).slice(2, 6),
-          date,
-          name,
-          quantity: quantity || "1",
-          location: location || "냉장실"
-        });
-      }
-
-      if (imported.length === 0) {
-        alert("불러올 수 있는 보관식품 행이 없습니다. (열 순서: 등록일, 품명, 수량, 보관위치)");
-        return;
-      }
-
-      items = [...imported, ...items];
-      saveItems(items);
-      render();
-      alert(`${imported.length}개 항목을 불러왔습니다.`);
-    });
-
-    searchInputEl.addEventListener("input", render);
-    filterLocationEl.addEventListener("change", render);
-
-    shareBtnEl.addEventListener("click", async () => {
-      const shareUrl = window.location.href;
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: "냉장고 보관식품 현황관리",
-            text: "냉장고 보관식품 관리 앱 링크입니다.",
-            url: shareUrl
-          });
-          return;
-        } catch (err) {}
-      }
-      if (navigator.clipboard && shareUrl.startsWith("http")) {
-        await navigator.clipboard.writeText(shareUrl);
-        alert("앱 링크가 복사되었습니다. 카톡 채팅방에 붙여넣기하세요.");
-      } else {
-        alert("웹 호스팅 주소(https://...)로 배포한 뒤 링크 공유 버튼을 눌러주세요.");
-      }
-    });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js")
-          .catch((err) => console.error("Service Worker 등록 실패:", err));
-      });
-    }
-
-    regDateEl.value = getTodayYYMMDD();
-    render();
-  </script>
-</body>
-</html>
+      } else
